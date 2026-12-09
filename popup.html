@@ -17,7 +17,6 @@
           </div>
         </div>
         <div class="header-actions">
-          <span id="mode-badge" class="badge">Save Window</span>
           <button
             id="open-settings-btn"
             class="icon-btn"
@@ -95,66 +94,11 @@
             />
           </label>
         </section>
-
-        <section id="board-section" class="section hidden">
-          <div class="section-header">
-            <h2 class="section-title">Pinterest Board</h2>
-            <div class="section-actions">
-              <button id="refresh-boards-btn" class="link-btn" type="button">Refresh</button>
-              <button id="toggle-new-board-btn" class="link-btn" type="button">+ New board</button>
-            </div>
-          </div>
-
-          <div id="new-board-form" class="new-board-card hidden">
-            <input
-              id="new-board-name"
-              type="text"
-              class="input"
-              maxlength="50"
-              placeholder="New board name"
-              aria-label="New board name"
-            />
-            <div class="new-board-row">
-              <label class="checkbox-inline">
-                <input id="new-board-secret" type="checkbox" />
-                <span>Secret board</span>
-              </label>
-              <button id="create-board-btn" class="btn btn-secondary" type="button">
-                Create
-              </button>
-            </div>
-          </div>
-
-          <input
-            id="board-search"
-            type="search"
-            class="input board-search"
-            placeholder="Filter boards…"
-            aria-label="Filter Pinterest boards"
-          />
-
-          <select id="board-select" class="input select" aria-label="Select Pinterest board">
-            <option value="">Loading boards…</option>
-          </select>
-        </section>
-
-        <section id="web-mode-hint" class="hint-card hidden">
-          <p>
-            <strong>Zero-setup privacy mode:</strong> Clicking below opens Pinterest's native save
-            window so you can pick any board directly. Want an in-popup board selector?
-            <button id="hint-open-settings-btn" class="link-btn" type="button">
-              Connect Pinterest API v5
-            </button>
-          </p>
-        </section>
       </main>
 
       <footer class="footer">
         <button id="primary-pin-btn" class="btn btn-primary" type="button">
-          Pin to Pinterest
-        </button>
-        <button id="fallback-web-pin-btn" class="link-btn fallback-link hidden" type="button">
-          Or open Pinterest Save Window instead
+          Choose Board on Pinterest →
         </button>
       </footer>
     </div>

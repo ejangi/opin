@@ -2,31 +2,30 @@
 
 **Opin** is a lightweight, private Manifest V3 browser extension for Brave and Chrome that makes it fast to pin images and websites to Pinterest **without background tracking or browsing telemetry**.
 
-Unlike the official Pinterest browser extension, Opin injects **zero** scripts into websites while you browse and never reads your browsing history or open tabs. It remains completely dormant until you explicitly click the Opin icon, press `Alt+Shift+P`, or use the right-click menu.
+Unlike the official Pinterest browser extension, Opin injects **zero** scripts into websites while you browse, requests **zero** host permissions, and never reads your browsing history or open tabs. It remains completely dormant until you explicitly click the Opin icon, press `Alt+Shift+P`, or use the right-click menu.
 
 ---
 
 ## Privacy Guarantees
 
-| Capability                                         | Opin Behavior                                                                                                                                           |
-| :------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Background website scripts (`content_scripts`)** | **None.** Zero code runs on webpages while you browse.                                                                                                  |
-| **Page inspection (`activeTab` + `scripting`)**    | Granted **only** to the single active tab at the exact moment you click Opin or choose a right-click menu item.                                         |
-| **Browsing history / tabs / cookies**              | **Not requested.** No `history`, `tabs`, `cookies`, `webRequest`, or `<all_urls>` permissions.                                                          |
-| **Telemetry & analytics**                          | **Zero.** No analytics, no crash reporters, no third-party servers.                                                                                     |
-| **URL tracker stripping**                          | Automatically removes `utm_*`, `fbclid`, `gclid`, `epik`, and other tracking parameters before pinning (toggleable in Settings).                        |
-| **API host access (`optional_host_permissions`)**  | `api.pinterest.com` / `api-sandbox.pinterest.com` permission is requested **only** if you opt into Direct API v5 mode, and can be revoked in one click. |
+| Capability                                         | Opin Behavior                                                                                                                    |
+| :------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
+| **Background website scripts (`content_scripts`)** | **None.** Zero code runs on webpages while you browse.                                                                           |
+| **Page inspection (`activeTab` + `scripting`)**    | Granted **only** to the single active tab at the exact moment you click Opin or choose a right-click menu item.                  |
+| **Host permissions**                               | **None.** Zero `host_permissions` or `optional_host_permissions` — Opin never makes background network requests.                 |
+| **Browsing history / tabs / cookies / identity**   | **Not requested.** No `history`, `tabs`, `cookies`, `identity`, `webRequest`, or `<all_urls>` permissions.                       |
+| **Telemetry & analytics**                          | **Zero.** No analytics, no crash reporters, no third-party servers.                                                              |
+| **URL tracker stripping**                          | Automatically removes `utm_*`, `fbclid`, `gclid`, `epik`, and other tracking parameters before pinning (toggleable in Settings). |
 
 ---
 
 ## Features
 
+- **Zero setup:** Works immediately with any personal or business Pinterest account — no developer app or API keys required.
 - **Local visual image picker:** Click the Opin toolbar icon (or press `Alt+Shift+P`) to scan the active page locally for Open Graph images, Twitter cards, `<picture>` sources, and high-resolution page images.
 - **Right-click quick pinning:** Right-click any image → **Pin image with Opin**, or right-click any page/link → **Pin page with Opin**.
 - **Custom image URL & link editing:** Edit title, description, destination URL, or paste a custom image URL before pinning.
-- **Two pinning modes:**
-  1. **Pinterest Save Window (Default — Zero Setup):** Works immediately with any personal or business Pinterest account. Clicking **Choose Board on Pinterest →** opens Pinterest's native save popup with only the single URL and image you selected, where you pick your board and save.
-  2. **Pinterest API v5 (Optional — In-Extension Board Picker):** Connect your own Pinterest Developer App to search boards, see recent boards first, create new public/secret boards inline, and pin directly inside the Opin popup.
+- **Full-width Pinterest board picker in a new tab:** Clicking **Choose Board on Pinterest →** opens Pinterest's native save page in a new browser tab with only the single URL and image you explicitly selected.
 
 ---
 
@@ -52,33 +51,12 @@ npm run build
 
 ## Usage
 
-### Zero-Setup Mode (Default)
-
 1. Visit any webpage with an image or article you want to pin.
 2. Click the **Opin** icon in your toolbar (or press `Alt+Shift+P`), or right-click an image and choose **Pin image with Opin**.
 3. Pick an image from the grid, adjust the title/description/link if desired, and click **Choose Board on Pinterest →**.
-4. Select your Pinterest board in Pinterest's save dialog and click **Save**.
+4. A new browser tab opens directly to Pinterest's save screen where you pick your board and click **Save**.
 
 Pinterest only ever sees the single URL and image you explicitly chose to pin.
-
-### Optional: Connecting Pinterest API v5 (In-Extension Board Picker)
-
-If you want to select and create boards directly inside the Opin popup without opening a Pinterest window:
-
-1. Click the gear icon (**⚙**) in the Opin popup to open **Opin Settings**.
-2. Create an app in the [Pinterest Developer Portal](https://developers.pinterest.com/) (requires a free Pinterest Business account).
-3. Choose one of two connection methods in Opin Settings:
-   - **Option A — OAuth 2.0 (Recommended, auto-refreshing tokens):**
-     1. Copy the **Extension Redirect URI** shown in Opin Settings (`https://<your-extension-id>.chromiumapp.org/`).
-     2. Add that Redirect URI in your Pinterest app's settings on the Developer Portal.
-     3. Paste your **App ID** and **App Secret** into Opin Settings and click **Connect with Pinterest OAuth**.
-   - **Option B — Direct Access Token:**
-     1. Generate an access token in the Pinterest Developer Portal (**My Apps → Manage → Configure → Generate Access Token**).
-     2. Paste the token into Opin Settings and click **Save & Verify**.
-
-> **Note on Pinterest API Access Tiers:** New Pinterest Developer apps start on **Trial Access**, where pins created through the API are visible only to your own account (sandbox entities) until you apply for **Standard Access**. For private personal bookmarking that may already be ideal; if you want public pins without applying for Standard Access, stick with Opin's default **Pinterest Save Window** mode (or use the _"Open Pinterest Save Window instead"_ link at the bottom of the popup anytime).
-
-To disconnect API mode at any time, click **Disconnect & Revoke API Access** in Opin Settings — this clears all locally stored tokens/credentials and revokes browser host permissions for `api.pinterest.com`.
 
 ---
 

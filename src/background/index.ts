@@ -89,6 +89,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
       extracted,
       createdAt: Date.now(),
       ...(selectedImageUrl ? { selectedImageUrl } : {}),
+      ...(tab?.windowId !== undefined ? { sourceWindowId: tab.windowId } : {}),
     };
 
     await setPendingDraft(draft);

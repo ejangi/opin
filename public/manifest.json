@@ -28,11 +28,7 @@
     "page": "options.html",
     "open_in_tab": true
   },
-  "permissions": ["activeTab", "scripting", "contextMenus", "storage", "identity"],
-  "optional_host_permissions": [
-    "https://api.pinterest.com/*",
-    "https://api-sandbox.pinterest.com/*"
-  ],
+  "permissions": ["activeTab", "scripting", "contextMenus", "storage"],
   "commands": {
     "_execute_action": {
       "suggested_key": {

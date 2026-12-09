@@ -101,7 +101,3 @@ export function buildPinterestWebSaveUrl(params: PinterestWebSaveParams): string
 
   return endpoint.toString();
 }
-
-export function buildPinPermalink(pinId: string): string {
-  return `https://www.pinterest.com/pin/${encodeURIComponent(pinId)}/`;
-}

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildPinPermalink,
   buildPinterestWebSaveUrl,
   isTrackingParam,
   isValidHttpUrl,
@@ -58,9 +57,5 @@ describe("url-sanitizer", () => {
     const parsed = new URL(saveUrl);
     expect(parsed.searchParams.has("media")).toBe(false);
     expect(parsed.searchParams.has("description")).toBe(false);
-  });
-
-  it("builds pin permalink safely", () => {
-    expect(buildPinPermalink("123456789")).toBe("https://www.pinterest.com/pin/123456789/");
   });
 });

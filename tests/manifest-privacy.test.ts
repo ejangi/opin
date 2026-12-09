@@ -19,11 +19,12 @@ describe("manifest privacy invariants", () => {
     expect(manifest.content_scripts).toBeUndefined();
   });
 
-  it("never requests browsing history, broad tab reading, cookies, or network interception", () => {
+  it("never requests browsing history, broad tab reading, cookies, identity, or network interception", () => {
     const forbidden = [
       "tabs",
       "history",
       "cookies",
+      "identity",
       "webRequest",
       "webNavigation",
       "browsingData",
@@ -32,13 +33,10 @@ describe("manifest privacy invariants", () => {
     for (const permission of forbidden) {
       expect(manifest.permissions ?? []).not.toContain(permission);
     }
-    expect(manifest.host_permissions).toBeUndefined();
   });
 
-  it("restricts optional_host_permissions strictly to Pinterest v5 API origins", () => {
-    expect(manifest.optional_host_permissions).toEqual([
-      "https://api.pinterest.com/*",
-      "https://api-sandbox.pinterest.com/*",
-    ]);
+  it("requests zero host permissions or optional host permissions", () => {
+    expect(manifest.host_permissions).toBeUndefined();
+    expect(manifest.optional_host_permissions).toBeUndefined();
   });
 });
