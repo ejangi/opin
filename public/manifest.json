@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "Opin — Private Pinterest Pinner",
+  "short_name": "Opin",
+  "version": "0.1.0",
+  "description": "Pin images and websites to Pinterest privately. Zero background scripts, zero tracking, zero browsing telemetry.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Pin with Opin",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "contextMenus",
+    "storage",
+    "identity"
+  ],
+  "optional_host_permissions": [
+    "https://api.pinterest.com/*",
+    "https://api-sandbox.pinterest.com/*"
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+P"
+      },
+      "description": "Open Opin on the current tab"
+    }
+  }
+}

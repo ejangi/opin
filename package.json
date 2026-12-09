@@ -1,0 +1,27 @@
+{
+  "name": "opin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Private, zero-telemetry Brave/Chrome extension for pinning images and websites to Pinterest.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "npm run typecheck && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "icons": "node scripts/generate-icons.mjs",
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
