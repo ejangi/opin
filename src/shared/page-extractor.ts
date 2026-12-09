@@ -11,17 +11,16 @@ import type { ExtractedPageMedia, ImageCandidate, ImageSource } from "./types.js
 export function extractPageMediaInTab(): ExtractedPageMedia {
   const MIN_DIMENSION = 80;
 
-  const toAbsoluteUrl = (raw: string | null | undefined): string => {
+  const toAbsoluteHttpUrl = (raw: string | null | undefined): string => {
     if (!raw) return "";
     const trimmed = raw.trim();
-    if (!trimmed || trimmed.startsWith("javascript:") || trimmed.startsWith("blob:")) {
+    if (
+      !trimmed ||
+      trimmed.startsWith("data:") ||
+      trimmed.startsWith("javascript:") ||
+      trimmed.startsWith("blob:")
+    ) {
       return "";
-    }
-    if (trimmed.startsWith("data:image/svg")) {
-      return "";
-    }
-    if (trimmed.startsWith("data:image/")) {
-      return trimmed;
     }
     try {
       const resolved = new URL(trimmed, document.baseURI);
@@ -39,12 +38,14 @@ export function extractPageMediaInTab(): ExtractedPageMedia {
     let bestUrl = "";
     let bestScore = -1;
 
-    // Split srcset entries without breaking data URIs or URLs containing commas.
+    // Split srcset entries without breaking URLs containing unspaced commas.
     const entries = srcset.split(/,\s+(?=[^\s])/);
     for (const entry of entries) {
       const parts = entry.trim().split(/\s+/);
       const rawCandidate = parts[0];
       if (!rawCandidate) continue;
+      const resolved = toAbsoluteHttpUrl(rawCandidate);
+      if (!resolved) continue;
       const descriptor = parts[1] ?? "";
       let score = 1;
       if (descriptor.endsWith("w")) {
@@ -56,11 +57,11 @@ export function extractPageMediaInTab(): ExtractedPageMedia {
       }
       if (score >= bestScore) {
         bestScore = score;
-        bestUrl = rawCandidate;
+        bestUrl = resolved;
       }
     }
 
-    return toAbsoluteUrl(bestUrl);
+    return bestUrl;
   };
 
   const getMetaContent = (selectors: string[]): string => {
@@ -73,7 +74,7 @@ export function extractPageMediaInTab(): ExtractedPageMedia {
   };
 
   const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-  const canonicalUrl = toAbsoluteUrl(canonicalEl?.href) || window.location.href;
+  const canonicalUrl = toAbsoluteHttpUrl(canonicalEl?.href) || window.location.href;
 
   const title =
     getMetaContent(['meta[property="og:title"]', 'meta[name="twitter:title"]']) ||
@@ -124,7 +125,7 @@ export function extractPageMediaInTab(): ExtractedPageMedia {
   for (const { selector, source } of ogSelectors) {
     const metas = document.querySelectorAll<HTMLMetaElement>(selector);
     for (const meta of metas) {
-      const url = toAbsoluteUrl(meta.content);
+      const url = toAbsoluteHttpUrl(meta.content);
       if (url) {
         registerCandidate({
           url,
@@ -137,7 +138,70 @@ export function extractPageMediaInTab(): ExtractedPageMedia {
     }
   }
 
-  // 2. <picture> and <img> elements on the page
+  // 2. JSON-LD structured product/article images (often clean CDN URLs on e-commerce sites)
+  const collectJsonLdImages = (node: unknown, depth: number): void => {
+    if (!node || depth > 6) return;
+    if (Array.isArray(node)) {
+      for (const item of node) {
+        collectJsonLdImages(item, depth + 1);
+      }
+      return;
+    }
+    if (typeof node !== "object") return;
+    const record = node as {
+      image?: unknown;
+      "@graph"?: unknown;
+    };
+    const imgField = record.image;
+    const addImageValue = (val: unknown): void => {
+      if (typeof val === "string") {
+        const url = toAbsoluteHttpUrl(val);
+        if (url) {
+          registerCandidate({ url, alt: title, width: 0, height: 0, source: "og" });
+        }
+      } else if (Array.isArray(val)) {
+        for (const entry of val) addImageValue(entry);
+      } else if (val && typeof val === "object") {
+        const obj = val as {
+          url?: unknown;
+          contentUrl?: unknown;
+          width?: unknown;
+          height?: unknown;
+        };
+        const raw =
+          (typeof obj.url === "string" && obj.url) ||
+          (typeof obj.contentUrl === "string" && obj.contentUrl) ||
+          "";
+        const url = toAbsoluteHttpUrl(raw);
+        if (url) {
+          const w = typeof obj.width === "number" ? obj.width : 0;
+          const h = typeof obj.height === "number" ? obj.height : 0;
+          registerCandidate({ url, alt: title, width: w, height: h, source: "og" });
+        }
+      }
+    };
+    if (imgField !== undefined) {
+      addImageValue(imgField);
+    }
+    if (record["@graph"] !== undefined) {
+      collectJsonLdImages(record["@graph"], depth + 1);
+    }
+  };
+
+  const jsonLdScripts = document.querySelectorAll<HTMLScriptElement>(
+    'script[type="application/ld+json"]',
+  );
+  for (const script of jsonLdScripts) {
+    const text = script.textContent?.trim();
+    if (!text) continue;
+    try {
+      collectJsonLdImages(JSON.parse(text), 0);
+    } catch {
+      // Ignore malformed JSON-LD blocks
+    }
+  }
+
+  // 3. <picture> and <img> elements on the page
   const images = document.querySelectorAll<HTMLImageElement>("img");
   for (const img of images) {
     const rect = img.getBoundingClientRect();
@@ -155,33 +219,47 @@ export function extractPageMediaInTab(): ExtractedPageMedia {
     const parentPicture = img.closest("picture");
     if (parentPicture) {
       const pictureSources = parentPicture.querySelectorAll<HTMLSourceElement>("source[srcset]");
+      let webpFallback = "";
       for (const sourceEl of pictureSources) {
         const typeAttr = (sourceEl.type || "").toLowerCase();
-        // Prefer standard web image formats when picking from <picture>
-        if (
-          typeAttr &&
-          typeAttr !== "image/jpeg" &&
-          typeAttr !== "image/png" &&
-          typeAttr !== "image/webp"
-        ) {
-          continue;
+        // Prefer JPEG/PNG over WebP/AVIF for maximum Pinterest ingestion compatibility
+        if (typeAttr === "image/jpeg" || typeAttr === "image/png" || !typeAttr) {
+          const picked = pickBestFromSrcset(sourceEl.srcset);
+          if (picked) {
+            bestUrl = picked;
+            source = "picture";
+            break;
+          }
+        } else if (typeAttr === "image/webp" && !webpFallback) {
+          webpFallback = pickBestFromSrcset(sourceEl.srcset);
         }
-        const picked = pickBestFromSrcset(sourceEl.srcset);
-        if (picked) {
-          bestUrl = picked;
+      }
+
+      if (!bestUrl) {
+        bestUrl =
+          toAbsoluteHttpUrl(img.getAttribute("data-zoom-image")) ||
+          toAbsoluteHttpUrl(img.getAttribute("data-large")) ||
+          toAbsoluteHttpUrl(img.getAttribute("data-src")) ||
+          toAbsoluteHttpUrl(img.getAttribute("src")) ||
+          webpFallback;
+        if (bestUrl === webpFallback && webpFallback) {
           source = "picture";
-          break;
         }
       }
     }
 
     if (!bestUrl) {
       bestUrl =
+        toAbsoluteHttpUrl(img.getAttribute("data-zoom-image")) ||
+        toAbsoluteHttpUrl(img.getAttribute("data-large")) ||
+        toAbsoluteHttpUrl(img.getAttribute("data-full")) ||
+        pickBestFromSrcset(img.getAttribute("data-srcset")) ||
         pickBestFromSrcset(img.srcset) ||
-        toAbsoluteUrl(img.currentSrc) ||
-        toAbsoluteUrl(img.getAttribute("src")) ||
-        toAbsoluteUrl(img.getAttribute("data-src")) ||
-        toAbsoluteUrl(img.getAttribute("data-original"));
+        toAbsoluteHttpUrl(img.getAttribute("data-src")) ||
+        toAbsoluteHttpUrl(img.getAttribute("data-lazy-src")) ||
+        toAbsoluteHttpUrl(img.getAttribute("data-original")) ||
+        toAbsoluteHttpUrl(img.currentSrc) ||
+        toAbsoluteHttpUrl(img.getAttribute("src"));
     }
 
     if (!bestUrl) continue;

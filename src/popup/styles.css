@@ -69,17 +69,11 @@ body {
   gap: 10px;
 }
 
-.brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.brand-icon {
+  display: block;
   width: 28px;
   height: 28px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: #ffffff;
-  font-weight: 800;
-  font-size: 15px;
+  flex-shrink: 0;
 }
 
 .brand-title {

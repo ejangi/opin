@@ -87,17 +87,23 @@ export interface PinterestWebSaveParams {
   description?: string;
 }
 
+const MAX_WEB_SAVE_DESCRIPTION_LENGTH = 500;
+
 export function buildPinterestWebSaveUrl(params: PinterestWebSaveParams): string {
-  const endpoint = new URL("https://www.pinterest.com/pin/create/button/");
-  endpoint.searchParams.set("url", params.url);
+  const queryParts: string[] = [`url=${encodeURIComponent(params.url)}`];
 
   if (params.media?.trim()) {
-    endpoint.searchParams.set("media", params.media.trim());
+    queryParts.push(`media=${encodeURIComponent(params.media.trim())}`);
   }
 
-  if (params.description?.trim()) {
-    endpoint.searchParams.set("description", params.description.trim());
+  const trimmedDescription = params.description?.trim();
+  if (trimmedDescription) {
+    const capped =
+      trimmedDescription.length > MAX_WEB_SAVE_DESCRIPTION_LENGTH
+        ? trimmedDescription.slice(0, MAX_WEB_SAVE_DESCRIPTION_LENGTH)
+        : trimmedDescription;
+    queryParts.push(`description=${encodeURIComponent(capped)}`);
   }
 
-  return endpoint.toString();
+  return `https://www.pinterest.com/pin/create/button/?${queryParts.join("&")}`;
 }

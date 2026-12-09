@@ -47,9 +47,19 @@ describe("url-sanitizer", () => {
     const parsed = new URL(saveUrl);
     expect(parsed.origin).toBe("https://www.pinterest.com");
     expect(parsed.pathname).toBe("/pin/create/button/");
+    expect(saveUrl).toContain("description=Clean%20desk%20setup");
     expect(parsed.searchParams.get("url")).toBe("https://example.com/a?x=1&y=2");
     expect(parsed.searchParams.get("media")).toBe("https://cdn.example.com/photo.jpg");
     expect(parsed.searchParams.get("description")).toBe("Clean desk setup");
+  });
+
+  it("caps very long web save descriptions cleanly", () => {
+    const saveUrl = buildPinterestWebSaveUrl({
+      url: "https://example.com",
+      description: "a".repeat(700),
+    });
+    const parsed = new URL(saveUrl);
+    expect(parsed.searchParams.get("description")).toHaveLength(500);
   });
 
   it("omits optional web save params when empty", () => {

@@ -59,14 +59,57 @@ function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v));
 }
 
+/**
+ * Signed distance to a smooth map-pin silhouette (circle head + tangent cone to rounded tip),
+ * centered horizontally at x = 0 and optically centered vertically inside the badge.
+ */
+function isInsidePinMark(nx, ny) {
+  const headY = -0.14;
+  const headR = 0.44;
+  const holeR = 0.19;
+  const tipCenterY = 0.62;
+  const tipR = 0.04;
+
+  // Center cutout hole of the pin / "O"
+  const distToHead = Math.hypot(nx, ny - headY);
+  if (distToHead < holeR) {
+    return false;
+  }
+
+  // Circular head or rounded bottom tip
+  if (distToHead <= headR || Math.hypot(nx, ny - tipCenterY) <= tipR) {
+    return true;
+  }
+
+  // Exact external tangent trapezoid connecting (0, headY, headR) and (0, tipCenterY, tipR)
+  const d = tipCenterY - headY;
+  const sinAlpha = (headR - tipR) / d;
+  const cosAlpha = Math.sqrt(1 - sinAlpha * sinAlpha);
+  const topY = headY + headR * sinAlpha;
+  const topX = headR * cosAlpha;
+  const botY = tipCenterY + tipR * sinAlpha;
+  const botX = tipR * cosAlpha;
+
+  if (ny >= topY && ny <= botY) {
+    const t = (ny - topY) / (botY - topY);
+    const halfWidth = topX + (botX - topX) * t;
+    return Math.abs(nx) <= halfWidth;
+  }
+
+  return false;
+}
+
 function renderIcon(size) {
   const rgba = Buffer.alloc(size * size * 4);
-  const samples = 4;
+  const samples = 8;
   const invSamples = 1 / (samples * samples);
 
   const bgR = 0xe6;
   const bgG = 0x00;
   const bgB = 0x23;
+
+  // Keep consistent margin so 16px and 32px toolbar icons look crisp and centered
+  const outerRadius = 0.94;
 
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
@@ -77,21 +120,13 @@ function renderIcon(size) {
 
       for (let sy = 0; sy < samples; sy += 1) {
         for (let sx = 0; sx < samples; sx += 1) {
-          // Normalized coordinates in [-1, 1]
+          // Exact pixel-centered coordinates in [-1, 1], perfectly symmetric around 0
           const nx = ((x + (sx + 0.5) / samples) / size) * 2 - 1;
           const ny = ((y + (sy + 0.5) / samples) / size) * 2 - 1;
           const dist = Math.hypot(nx, ny);
 
-          // Outer crimson circle badge
-          if (dist <= 0.92) {
-            // Stylized white "O" pin ring + lower pin stem
-            const ringCenterY = -0.06;
-            const ringDist = Math.hypot(nx, ny - ringCenterY);
-            const inRing = ringDist <= 0.52 && ringDist >= 0.25;
-            const inPinStem =
-              ny >= 0.32 && ny <= 0.72 && Math.abs(nx) <= 0.14 * (1 - (ny - 0.32) / 0.45);
-
-            if (inRing || inPinStem) {
+          if (dist <= outerRadius) {
+            if (isInsidePinMark(nx, ny)) {
               rAcc += 255;
               gAcc += 255;
               bAcc += 255;

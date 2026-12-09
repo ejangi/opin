@@ -227,9 +227,17 @@ async function openPinterestSaveTab(): Promise<void> {
     return;
   }
 
+  if (media && !isValidHttpUrl(media)) {
+    showBanner(
+      "error",
+      "The selected image is not a public http(s) URL. Pick another image or paste a direct image URL.",
+    );
+    return;
+  }
+
   const saveUrl = buildPinterestWebSaveUrl({
     url: targetUrl,
-    ...(isValidHttpUrl(media) ? { media } : {}),
+    ...(media ? { media } : {}),
     ...(description ? { description } : {}),
   });
 
