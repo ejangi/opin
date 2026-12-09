@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Opin Settings</title>
+    <link rel="stylesheet" href="/src/options/styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">O</span>
+          <div>
+            <h1>Opin Settings</h1>
+            <p class="subtitle">Private, zero-telemetry Pinterest pinning for Brave &amp; Chrome</p>
+          </div>
+        </div>
+      </header>
+
+      <div id="status-banner" class="banner hidden" role="status" aria-live="polite"></div>
+
+      <section class="card privacy-card">
+        <h2>Privacy Guarantees</h2>
+        <ul class="privacy-list">
+          <li><strong>No background scripts on websites:</strong> Opin uses zero <code>content_scripts</code> and never runs while you browse.</li>
+          <li><strong>On-demand access only:</strong> Opin can inspect a page only at the moment you click the icon, press <code>Alt+Shift+P</code>, or use the right-click menu (<code>activeTab</code>).</li>
+          <li><strong>Zero telemetry:</strong> No analytics, no browsing history collection, and no third-party servers. Credentials stay in device-local storage.</li>
+          <li><strong>Optional API permission:</strong> Host access to <code>api.pinterest.com</code> is requested only if you connect Direct API v5 mode.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>General &amp; Pinning Mode</h2>
+
+        <div class="mode-grid">
+          <label class="mode-option">
+            <input type="radio" name="pin-mode" value="web_popup" />
+            <div>
+              <strong>Pinterest Save Window (Zero Setup)</strong>
+              <p>
+                Works immediately with any personal or business Pinterest account. Opens Pinterest's
+                native save dialog only when you click Pin so you can pick a board.
+              </p>
+            </div>
+          </label>
+
+          <label class="mode-option">
+            <input type="radio" name="pin-mode" value="api_v5" />
+            <div>
+              <strong>Pinterest API v5 (In-Extension Board Picker)</strong>
+              <p>
+                Browse, search, and create Pinterest boards right inside the Opin popup using your
+                own Pinterest Developer App.
+              </p>
+            </div>
+          </label>
+        </div>
+
+        <label class="toggle-row">
+          <input id="strip-tracking" type="checkbox" />
+          <span>
+            <strong>Strip tracking parameters from pinned URLs</strong>
+            <small>Removes <code>utm_*</code>, <code>fbclid</code>, <code>gclid</code>, <code>epik</code>, and similar trackers before pinning.</small>
+          </span>
+        </label>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Pinterest API v5 Connection (Optional)</h2>
+          <span id="connection-pill" class="pill">Not Connected</span>
+        </div>
+
+        <p class="muted">
+          Required only for <strong>In-Extension Board Picker</strong> mode. Note: new Pinterest
+          Developer Apps start on <em>Trial Access</em>, where API-created pins are visible only to
+          your account until you request Standard Access (or use Save Window mode for regular boards).
+        </p>
+
+        <div class="field-grid">
+          <label class="field">
+            <span class="field-label">API Environment</span>
+            <select id="api-environment" class="input">
+              <option value="production">Production (api.pinterest.com/v5)</option>
+              <option value="sandbox">Sandbox (api-sandbox.pinterest.com/v5)</option>
+            </select>
+          </label>
+
+          <label class="toggle-row compact">
+            <input id="include-secret-boards" type="checkbox" />
+            <span>Include Secret boards (<code>boards:read_secret</code>)</span>
+          </label>
+        </div>
+
+        <div class="subsection">
+          <h3>Option A: OAuth 2.0 Sign-In (Auto-Refreshing Tokens)</h3>
+
+          <div class="field">
+            <span class="field-label">Extension Redirect URI (add this to your Pinterest App settings)</span>
+            <div class="copy-row">
+              <input id="redirect-uri" type="text" class="input mono" readonly />
+              <button id="copy-redirect-btn" type="button" class="btn btn-secondary">Copy</button>
+            </div>
+          </div>
+
+          <div class="field-grid two-col">
+            <label class="field">
+              <span class="field-label">Pinterest App ID</span>
+              <input id="app-id" type="text" class="input mono" placeholder="e.g. 1500000" />
+            </label>
+
+            <label class="field">
+              <span class="field-label">Pinterest App Secret</span>
+              <input
+                id="app-secret"
+                type="password"
+                class="input mono"
+                placeholder="Stored locally only"
+              />
+            </label>
+          </div>
+
+          <div class="button-row">
+            <button id="oauth-connect-btn" type="button" class="btn btn-primary">
+              Connect with Pinterest OAuth
+            </button>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>Option B: Direct Access Token (Quick Personal Setup)</h3>
+          <p class="muted">
+            Paste a Pinterest v5 access token generated from the Pinterest Developer Portal.
+          </p>
+          <div class="copy-row">
+            <input
+              id="manual-token"
+              type="password"
+              class="input mono"
+              placeholder="pina_..."
+              aria-label="Pinterest API v5 Access Token"
+            />
+            <button id="save-token-btn" type="button" class="btn btn-secondary">
+              Save &amp; Verify
+            </button>
+          </div>
+        </div>
+
+        <div id="connection-details" class="connection-box hidden">
+          <p id="connection-summary"></p>
+          <div class="button-row">
+            <button id="test-connection-btn" type="button" class="btn btn-secondary">
+              Test &amp; Refresh Boards
+            </button>
+            <button id="disconnect-btn" type="button" class="btn btn-danger">
+              Disconnect &amp; Revoke API Access
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/src/options/main.ts"></script>
+  </body>
+</html>

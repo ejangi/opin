@@ -102,7 +102,10 @@ export function extractPageMediaInTab(): ExtractedPageMedia {
       alt: existing.alt || candidate.alt,
       width: shouldUpgradeDimensions ? candidate.width : existing.width,
       height: shouldUpgradeDimensions ? candidate.height : existing.height,
-      source: existing.source === "og" || existing.source === "twitter" ? existing.source : candidate.source,
+      source:
+        existing.source === "og" || existing.source === "twitter"
+          ? existing.source
+          : candidate.source,
     });
   };
 
@@ -155,7 +158,12 @@ export function extractPageMediaInTab(): ExtractedPageMedia {
       for (const sourceEl of pictureSources) {
         const typeAttr = (sourceEl.type || "").toLowerCase();
         // Prefer standard web image formats when picking from <picture>
-        if (typeAttr && typeAttr !== "image/jpeg" && typeAttr !== "image/png" && typeAttr !== "image/webp") {
+        if (
+          typeAttr &&
+          typeAttr !== "image/jpeg" &&
+          typeAttr !== "image/png" &&
+          typeAttr !== "image/webp"
+        ) {
           continue;
         }
         const picked = pickBestFromSrcset(sourceEl.srcset);

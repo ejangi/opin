@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Opin — Private Pinterest Pinner</title>
+    <link rel="stylesheet" href="/src/popup/styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <header class="header">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">O</span>
+          <div>
+            <h1 class="brand-title">Opin</h1>
+            <p class="brand-subtitle">Private · Zero Telemetry</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span id="mode-badge" class="badge">Save Window</span>
+          <button
+            id="open-settings-btn"
+            class="icon-btn"
+            type="button"
+            title="Opin Settings"
+            aria-label="Open Opin Settings"
+          >
+            ⚙
+          </button>
+        </div>
+      </header>
+
+      <main class="main">
+        <div id="status-banner" class="banner hidden" role="status" aria-live="polite"></div>
+
+        <section class="section">
+          <div class="section-header">
+            <h2 class="section-title">Choose Image</h2>
+            <button id="toggle-custom-image-btn" class="link-btn" type="button">
+              + Custom URL
+            </button>
+          </div>
+
+          <div id="custom-image-row" class="custom-url-row hidden">
+            <input
+              id="custom-image-input"
+              type="url"
+              class="input"
+              placeholder="https://example.com/image.jpg"
+              aria-label="Custom image URL"
+            />
+            <button id="apply-custom-image-btn" class="btn btn-secondary" type="button">
+              Use
+            </button>
+          </div>
+
+          <div id="image-grid" class="image-grid" role="listbox" aria-label="Page images">
+            <div class="empty-state">Scanning current page locally…</div>
+          </div>
+        </section>
+
+        <section class="section form-section">
+          <label class="field">
+            <span class="field-label">Title</span>
+            <input
+              id="pin-title"
+              type="text"
+              class="input"
+              maxlength="100"
+              placeholder="Pin title"
+            />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Description</span>
+            <textarea
+              id="pin-description"
+              class="input textarea"
+              rows="2"
+              maxlength="800"
+              placeholder="Optional note about this pin"
+            ></textarea>
+          </label>
+
+          <label class="field">
+            <span class="field-label-row">
+              <span class="field-label">Website Link</span>
+              <span id="sanitizer-note" class="sanitizer-note hidden"></span>
+            </span>
+            <input
+              id="pin-link"
+              type="url"
+              class="input"
+              placeholder="https://example.com/article"
+            />
+          </label>
+        </section>
+
+        <section id="board-section" class="section hidden">
+          <div class="section-header">
+            <h2 class="section-title">Pinterest Board</h2>
+            <div class="section-actions">
+              <button id="refresh-boards-btn" class="link-btn" type="button">Refresh</button>
+              <button id="toggle-new-board-btn" class="link-btn" type="button">+ New board</button>
+            </div>
+          </div>
+
+          <div id="new-board-form" class="new-board-card hidden">
+            <input
+              id="new-board-name"
+              type="text"
+              class="input"
+              maxlength="50"
+              placeholder="New board name"
+              aria-label="New board name"
+            />
+            <div class="new-board-row">
+              <label class="checkbox-inline">
+                <input id="new-board-secret" type="checkbox" />
+                <span>Secret board</span>
+              </label>
+              <button id="create-board-btn" class="btn btn-secondary" type="button">
+                Create
+              </button>
+            </div>
+          </div>
+
+          <input
+            id="board-search"
+            type="search"
+            class="input board-search"
+            placeholder="Filter boards…"
+            aria-label="Filter Pinterest boards"
+          />
+
+          <select id="board-select" class="input select" aria-label="Select Pinterest board">
+            <option value="">Loading boards…</option>
+          </select>
+        </section>
+
+        <section id="web-mode-hint" class="hint-card hidden">
+          <p>
+            <strong>Zero-setup privacy mode:</strong> Clicking below opens Pinterest's native save
+            window so you can pick any board directly. Want an in-popup board selector?
+            <button id="hint-open-settings-btn" class="link-btn" type="button">
+              Connect Pinterest API v5
+            </button>
+          </p>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <button id="primary-pin-btn" class="btn btn-primary" type="button">
+          Pin to Pinterest
+        </button>
+        <button id="fallback-web-pin-btn" class="link-btn fallback-link hidden" type="button">
+          Or open Pinterest Save Window instead
+        </button>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/popup/main.ts"></script>
+  </body>
+</html>

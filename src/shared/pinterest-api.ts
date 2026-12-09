@@ -356,12 +356,16 @@ export interface CreateBoardParams {
 
 export async function createBoard(params: CreateBoardParams): Promise<PinterestBoard> {
   const fetchFn = params.fetchFn ?? fetch;
-  const payload: Record<string, string> = {
+  const payload: {
+    name: string;
+    privacy: Exclude<BoardPrivacy, "PROTECTED">;
+    description?: string;
+  } = {
     name: params.name.trim(),
     privacy: params.privacy,
   };
   if (params.description?.trim()) {
-    payload["description"] = params.description.trim();
+    payload.description = params.description.trim();
   }
 
   const response = await fetchFn(`${getApiBaseUrl(params.environment)}/boards`, {
@@ -434,7 +438,14 @@ export async function createPin(params: CreatePinParams): Promise<CreatedPin> {
         is_standard: true,
       };
 
-  const payload: Record<string, unknown> = {
+  const payload: {
+    board_id: string;
+    media_source: typeof mediaSource;
+    title?: string;
+    description?: string;
+    alt_text?: string;
+    link?: string;
+  } = {
     board_id: params.pin.boardId,
     media_source: mediaSource,
   };
@@ -444,10 +455,10 @@ export async function createPin(params: CreatePinParams): Promise<CreatedPin> {
   const altText = truncateText(params.pin.altText, 500);
   const link = truncateText(params.pin.link, 2048);
 
-  if (title) payload["title"] = title;
-  if (description) payload["description"] = description;
-  if (altText) payload["alt_text"] = altText;
-  if (link) payload["link"] = link;
+  if (title) payload.title = title;
+  if (description) payload.description = description;
+  if (altText) payload.alt_text = altText;
+  if (link) payload.link = link;
 
   const response = await fetchFn(`${getApiBaseUrl(params.environment)}/pins`, {
     method: "POST",
